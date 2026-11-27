@@ -72,6 +72,33 @@ class SC_Auth {
 		return $caps;
 	}
 
+	/**
+	 * Free edition: switch to the account chosen for the AI, with administrator
+	 * capabilities removed, so work the owner approves in wp-admin runs with the same
+	 * limits (and HTML filtering) as a direct AI request. Returns the previous user ID.
+	 */
+	public static function become_ai() {
+		$prev = get_current_user_id();
+		if ( ! defined( 'SC_LITE' ) ) {
+			return $prev;
+		}
+		$user = get_userdata( (int) SC_Plugin::setting( 'run_as_user' ) );
+		if ( ! SC_Plugin::valid_run_as( $user ) ) {
+			return false;
+		}
+		add_filter( 'user_has_cap', array( __CLASS__, 'lite_caps' ), 999 );
+		wp_set_current_user( $user->ID );
+		return $prev;
+	}
+
+	public static function restore_user( $prev ) {
+		if ( ! defined( 'SC_LITE' ) ) {
+			return;
+		}
+		remove_filter( 'user_has_cap', array( __CLASS__, 'lite_caps' ), 999 );
+		wp_set_current_user( (int) $prev );
+	}
+
 	/** Clean the optional limits posted from the admin form or passed by code. */
 	public static function clean_limits( array $in ) {
 		$out = array(

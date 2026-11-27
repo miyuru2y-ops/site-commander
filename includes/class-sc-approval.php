@@ -81,14 +81,19 @@ class SC_Approval {
 		if ( ! isset( $q[ $id ] ) ) {
 			return array( 'ok' => false, 'error' => 'This change is no longer in the queue.' );
 		}
-		$item = $q[ $id ];
+		$item    = $q[ $id ];
+		$prev_id = SC_Auth::become_ai();
+		if ( false === $prev_id ) {
+			return array( 'ok' => false, 'error' => 'Choose a non-administrator account for the AI under Settings first.' );
+		}
 		unset( $q[ $id ] );
 		update_option( self::OPTION, $q, false );
-		$prev           = SC_Auth::$current;
+		$prev             = SC_Auth::$current;
 		SC_Auth::$current = null;
-		SC_Log::$client = $item['client'] . ' (approved)';
-		$res            = SC_Tools::call( $item['tool'], $item['args'] );
+		SC_Log::$client   = $item['client'] . ' (approved)';
+		$res              = SC_Tools::call( $item['tool'], $item['args'] );
 		SC_Auth::$current = $prev;
+		SC_Auth::restore_user( $prev_id );
 		return $res;
 	}
 

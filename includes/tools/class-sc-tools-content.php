@@ -40,7 +40,7 @@ class SC_Tools_Content {
 					'noindex'       => array( 'type' => 'boolean' ),
 				),
 			),
-			'meta'           => array( 'type' => 'object', 'description' => 'Custom fields to set: {"key": value}. null deletes a key.' ),
+			'meta'           => array( 'type' => 'object', 'description' => 'Custom fields to set: {"key": value}. null deletes a key.' . ( defined( 'SC_LITE' ) ? ' Only public fields (no leading underscore); HTML is filtered.' : '' ) ),
 			'comment_status' => $t::p_enum( array( 'open', 'closed' ), 'Comments open or closed.' ),
 			'sticky'         => $t::p( 'boolean', 'Stick to the front page (posts only).' ),
 			'password'       => $t::p( 'string', 'Password-protect the post. Empty string removes it.' ),
@@ -537,6 +537,15 @@ class SC_Tools_Content {
 		}
 		if ( ! empty( $a['meta'] ) && is_array( $a['meta'] ) ) {
 			foreach ( $a['meta'] as $k => $v ) {
+				$k = (string) $k;
+				// The free edition only touches public custom fields: never protected keys
+				// (leading underscore) such as page-builder or SEO data, and values are KSES-filtered.
+				if ( defined( 'SC_LITE' ) ) {
+					if ( '' === $k || is_protected_meta( $k, 'post' ) ) {
+						SC_Tools::fail( "Custom field '$k' is protected and can't be changed." );
+					}
+					$v = SC_Plugin::clean( $v );
+				}
 				if ( null === $v ) {
 					delete_post_meta( $post_id, $k );
 				} else {

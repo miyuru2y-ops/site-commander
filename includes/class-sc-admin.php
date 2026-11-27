@@ -167,7 +167,11 @@ class SC_Admin {
 			case 'undo':
 				$uid            = isset( $_POST['undo_id'] ) ? sanitize_text_field( wp_unslash( $_POST['undo_id'] ) ) : '';
 				SC_Log::$client = 'wp-admin';
-				$r              = SC_Tools::call( 'undo_change', array( 'undo_id' => $uid ) );
+				$prev_id        = SC_Auth::become_ai();
+				$r              = false === $prev_id ? array( 'ok' => false, 'error' => 'Choose a non-administrator account for the AI under Settings first.' ) : SC_Tools::call( 'undo_change', array( 'undo_id' => $uid ) );
+				if ( false !== $prev_id ) {
+					SC_Auth::restore_user( $prev_id );
+				}
 				self::redirect( $r['ok'] ? $r['data']['message'] : 'Undo failed: ' . $r['error'], $r['ok'] ? 'success' : 'error' );
 				break;
 
