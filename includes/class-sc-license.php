@@ -105,6 +105,8 @@ class SC_License {
 			'list_scheduled_jobs', 'save_scheduled_job', 'delete_scheduled_job', 'run_scheduled_job',
 			'get_order', 'add_order_note', 'refund_order', 'list_coupons', 'save_coupon', 'list_variations', 'save_variation',
 			'bulk_update_prices', 'stock_report', 'sales_report', 'list_customers', 'save_product_category',
+			// 1.9.0.
+			'gsc_status', 'gsc_performance', 'gsc_opportunities', 'gsc_changes', 'gsc_inspect_url', 'gsc_sitemaps',
 		);
 	}
 

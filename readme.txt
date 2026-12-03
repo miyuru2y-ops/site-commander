@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,7 +68,12 @@ This plugin uses the Freemius SDK for licensing, optional opt-in usage data and 
 
 The security check and link checker make HTTP requests to your own site's URLs only.
 
+If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
+
 == Changelog ==
+
+= 1.9.0 =
+* Google Search Console (read-only): performance by query, page, country, device or date; quick-win keywords; winners and losers between periods; URL inspection; sitemap status. Connect with a service account key under Site Commander → Search Console.
 
 = 1.8.0 =
 * Brand guide: save your voice, audience, rules, banned words, call to action and link targets once. Every AI sees it when it connects (get_brand_guide, set_brand_guide, check_brand).

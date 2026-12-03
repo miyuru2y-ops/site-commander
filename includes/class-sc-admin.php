@@ -292,6 +292,31 @@ class SC_Admin {
 				}
 				self::redirect( $r['ok'] ? ( isset( $r['data']['message'] ) ? $r['data']['message'] : 'Done.' ) : $r['error'], $r['ok'] ? 'success' : 'error' );
 				break;
+			case 'gsc_connect':
+			case 'gsc_property':
+			case 'gsc_disconnect':
+				if ( ! SC_License::is_pro() ) {
+					self::redirect( 'Search Console is a Pro feature. ' . SC_License::upgrade_note(), 'error' );
+				}
+				if ( 'gsc_disconnect' === $do ) {
+					SC_GSC::disconnect();
+					self::redirect( 'Search Console disconnected.', 'warning' );
+				}
+				if ( 'gsc_property' === $do ) {
+					SC_GSC::set_property( isset( $_POST['gsc_property'] ) ? sanitize_text_field( wp_unslash( $_POST['gsc_property'] ) ) : '' );
+					self::redirect( 'Property saved.' );
+				}
+				$err = SC_GSC::save_key( isset( $_POST['gsc_key'] ) ? wp_unslash( $_POST['gsc_key'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON key, validated in save_key().
+				if ( $err ) {
+					self::redirect( $err, 'error' );
+				}
+				try {
+					$prop = SC_GSC::property();
+					self::redirect( 'Search Console connected: ' . $prop . '.' );
+				} catch ( Throwable $e ) {
+					self::redirect( 'Key saved, but: ' . $e->getMessage(), 'warning' );
+				}
+				break;
 			// @pro-end
 
 			case 'clear_log':
@@ -851,6 +876,44 @@ class SC_Admin {
 						<button class="button button-primary">Add job</button>
 					</p>
 				</form>
+			</div>
+			<div class="sc-card" id="gsc">
+				<h2>Search Console</h2>
+				<p class="sc-sub">Let the AI read your Google Search Console data (read-only): clicks, positions, quick wins, winners and losers, and why a page is not indexed.</p>
+				<?php if ( SC_GSC::connected() ) : ?>
+					<?php
+					$sc_gsc_err = '';
+					try {
+						$sc_gsc_prop  = SC_GSC::property();
+						$sc_gsc_sites = SC_GSC::sites();
+					} catch ( Throwable $e ) {
+						$sc_gsc_err   = $e->getMessage();
+						$sc_gsc_sites = array();
+					}
+					?>
+					<p><strong>Connected</strong> as <code><?php echo esc_html( SC_GSC::settings()['email'] ); ?></code></p>
+					<?php if ( $sc_gsc_err ) : ?>
+						<p style="color:#b32d2e"><?php echo esc_html( $sc_gsc_err ); ?></p>
+					<?php elseif ( $sc_gsc_sites ) : ?>
+						<?php self::form_open( 'gsc_property' ); ?>
+							<p><label>Property <select name="gsc_property"><?php foreach ( $sc_gsc_sites as $gs ) : ?><option value="<?php echo esc_attr( $gs['property'] ); ?>" <?php selected( $gs['property'], $sc_gsc_prop ); ?>><?php echo esc_html( $gs['property'] ); ?></option><?php endforeach; ?></select></label> <button class="button">Save</button></p>
+						</form>
+					<?php endif; ?>
+					<?php self::form_open( 'gsc_disconnect' ); ?><p><button class="button" onclick="return confirm('Remove the Google key from this site?')">Disconnect</button></p></form>
+				<?php else : ?>
+					<details open><summary><strong>How to connect (about 5 minutes)</strong></summary>
+						<ol style="margin-left:20px">
+							<li>In <a href="https://console.cloud.google.com/apis/library/searchconsole.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>, pick or create a project and click <em>Enable</em> for the Google Search Console API.</li>
+							<li>Go to <em>IAM &amp; Admin → Service accounts → Create service account</em> (no roles needed). Open it, then <em>Keys → Add key → Create new key → JSON</em>. A file downloads.</li>
+							<li>In <a href="https://search.google.com/search-console/users" target="_blank" rel="noopener">Search Console → Settings → Users and permissions</a>, add the service account's e-mail (it ends in <code>.iam.gserviceaccount.com</code>) with <em>Restricted</em> permission.</li>
+							<li>Open the downloaded file in a text editor and paste everything below.</li>
+						</ol>
+					</details>
+					<?php self::form_open( 'gsc_connect' ); ?>
+						<textarea name="gsc_key" rows="5" style="width:100%;font-family:monospace" placeholder='{ "type": "service_account", "client_email": "...", "private_key": "-----BEGIN PRIVATE KEY-----..." }'></textarea>
+						<p><button class="button button-primary">Connect</button> <span class="description">The private key is stored encrypted and only used to read data (scope: webmasters.readonly).</span></p>
+					</form>
+				<?php endif; ?>
 			</div>
 			<?php // @pro-end ?>
 

@@ -230,6 +230,7 @@ class SC_MCP_Server {
 				'Deletes go to the trash unless the site owner allowed permanent deletion. Confirm destructive actions with the user before calling them.',
 				// @pro-start
 				'Big redesigns of a live page: create_staged_copy, edit the copy, give the owner its preview_url, then apply_staged_copy once they approve.',
+				'SEO with real Google data: gsc_performance, gsc_opportunities (quick wins), gsc_changes (winners/losers), gsc_inspect_url (why a page is not indexed). Call gsc_status first if unsure it is connected.',
 				'Routine work (alt text, broken links, updates, security check, reports) can run on its own: save_scheduled_job.',
 				// @pro-end
 				SC_Brand::instructions(),

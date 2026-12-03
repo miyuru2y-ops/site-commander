@@ -67,6 +67,7 @@ class SC_Tools {
 			// @pro-start
 			SC_Staging::register_tools();
 			SC_Jobs::register_tools();
+			SC_GSC::register_tools();
 			// @pro-end
 			SC_Tools_Design::register();
 			SC_Tools_Site::register();
