@@ -1,0 +1,38 @@
+# Publishes the free edition (Miyuru AI Content Assistant) to WordPress.org.
+# Builds it with tools/build_lite.py, then commits trunk, tags/<version> and the
+# banner/icon images in .wordpress-org/ to plugins.svn.wordpress.org.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SVN_USERNAME  your WordPress.org username (miyuru2u)
+#   SVN_PASSWORD  your WordPress.org SVN password
+# Run it from the Actions tab ("Deploy to WordPress.org" > Run workflow).
+
+name: Deploy to WordPress.org
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the free edition
+        id: build
+        run: |
+          python3 tools/build_lite.py
+          VERSION=$(grep -m1 -E '^\s*\*\s*Version:' site-commander.php | awk '{print $NF}')
+          STABLE=$(grep -m1 '^Stable tag:' build/miyuru-ai-content-assistant/readme.txt | awk '{print $NF}')
+          if [ "$VERSION" != "$STABLE" ]; then echo "::error::Version $VERSION and Stable tag $STABLE differ"; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to WordPress.org
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: miyuru-ai-content-assistant
+          VERSION: ${{ steps.build.outputs.version }}
+          BUILD_DIR: build/miyuru-ai-content-assistant
+          ASSETS_DIR: .wordpress-org
