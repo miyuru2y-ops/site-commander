@@ -70,5 +70,8 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
-= {version} =
+= 1.7.4 =
+* Settings page: information about the optional paid plugin, which can import this plugin's keys and settings.
+
+= 1.7.3 =
 * First release on WordPress.org.

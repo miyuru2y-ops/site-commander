@@ -23,12 +23,22 @@ SLUG = 'miyuru-ai-content-assistant'
 OUT = os.path.join(OUT_DIR, SLUG)
 
 SKIP_DIRS = {'.git', '.github', 'build', 'tools', 'assets', os.path.join('includes', 'freemius')}
-SKIP_FILES = {'README.md', '.gitignore', os.path.join('includes', 'class-sc-hub.php'), os.path.join('includes', 'class-sc-webhooks.php'), os.path.join('includes', 'class-sc-license.php'), 'readme.txt', 'site-commander.php'}
+SKIP_FILES = {'README.md', '.gitignore', os.path.join('includes', 'class-sc-hub.php'), os.path.join('includes', 'class-sc-webhooks.php'), os.path.join('includes', 'class-sc-migrate.php'), os.path.join('includes', 'class-sc-license.php'), 'readme.txt', 'site-commander.php'}
 
 LITE_CARD = '''			<div class="sc-card" id="plan">
-				<h2>3. Miyuru AI Content Assistant</h2>
-				<p>Everything in this plugin is free to use. Miyuru AI Content Assistant works on content, media, SEO, blocks, menus, forms and more, and leaves plugins, themes, updates, users and code to you.</p>
-				<p class="sc-sub">Need an AI that can also install plugins, run updates or manage several client sites? That is a separate paid plugin from the same author, at <a href="https://getsitecommander.com/" target="_blank" rel="noopener">getsitecommander.com</a>.</p>
+				<h2>3. This plugin is free</h2>
+				<p>Everything here is free to use: content, media, SEO, blocks, menus, forms and more, with undo and approval.</p>
+			</div>
+			<div class="sc-card" id="upgrade" style="border-color:#6d4aff">
+				<h2>Need more? Try the Pro plugin</h2>
+				<p class="sc-sub">Our paid plugin, from the same author, lets your AI do the admin work this one leaves to you:</p>
+				<ul style="list-style:disc;margin:0 0 14px 20px">
+					<li>Install, update and manage plugins and themes, with a site check after every update</li>
+					<li>Elementor, Divi and WPBakery page editing, custom CSS and code snippets</li>
+					<li>Send site events to n8n, Zapier and Make, plus client sites and reports for agencies</li>
+				</ul>
+				<p class="sc-sub">It imports this plugin's AI keys and settings in one click, and keeps the same address working, so nothing changes in your AI tools.</p>
+				<p><a class="button button-primary" href="https://getsitecommander.com/?utm_source=wporg-plugin&amp;utm_medium=plugin-settings&amp;utm_campaign=upgrade#pricing" target="_blank" rel="noopener">See Pro and the 7-day free trial</a></p>
 			</div>'''
 
 HEADER = '''<?php
@@ -133,7 +143,7 @@ def main():
 
     # Main file: new header, no Hub, no licensing.
     body = src_main.split('*/', 1)[1]
-    body = '\n'.join(l for l in body.split('\n') if 'class-sc-hub.php' not in l and 'class-sc-webhooks.php' not in l and 'class-sc-license.php' not in l)
+    body = '\n'.join(l for l in body.split('\n') if 'class-sc-hub.php' not in l and 'class-sc-webhooks.php' not in l and 'class-sc-migrate.php' not in l and 'class-sc-license.php' not in l)
     body = body.replace("define( 'SC_VERSION'", "define( 'SC_LITE', true );\ndefine( 'SC_VERSION'", 1)
     main_php = HEADER.format(version=version) + rename(strip_pro(body, 'site-commander.php'))
     open(os.path.join(OUT, SLUG + '.php'), 'w').write(main_php)

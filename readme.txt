@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.3
+Stable tag: 1.7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,9 @@ This plugin uses the Freemius SDK for licensing, optional opt-in usage data and 
 The security check and link checker make HTTP requests to your own site's URLs only.
 
 == Changelog ==
+
+= 1.7.4 =
+* Moving from the free Miyuru AI Content Assistant plugin: one-click import of its AI keys, activity log, redirects and SEO extras. Its MCP/REST address keeps working once it is deactivated.
 
 = 1.7.3 =
 * activity_report only returns the report; e-mailing it is a separate write tool (send_activity_report) that sends only to the address set in WordPress.

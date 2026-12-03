@@ -20,8 +20,21 @@ class SC_MCP_Server {
 	const PROTOCOL_VERSIONS = array( '2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05' );
 
 	public static function register_routes() {
+		$namespaces = array( self::NS );
+		// @pro-start
+		// After moving from the free plugin, keep its address working for AI tools set up with it.
+		if ( SC_Migrate::alias_namespace() ) {
+			$namespaces[] = SC_Migrate::alias_namespace();
+		}
+		// @pro-end
+		foreach ( $namespaces as $ns ) {
+			self::register_ns( $ns );
+		}
+	}
+
+	private static function register_ns( $ns ) {
 		register_rest_route(
-			self::NS,
+			$ns,
 			'/mcp',
 			array(
 				array(
@@ -48,7 +61,7 @@ class SC_MCP_Server {
 		);
 
 		register_rest_route(
-			self::NS,
+			$ns,
 			'/tools',
 			array(
 				'methods'             => 'GET',
@@ -58,7 +71,7 @@ class SC_MCP_Server {
 		);
 
 		register_rest_route(
-			self::NS,
+			$ns,
 			'/tools/(?P<tool>[a-z0-9_]+)',
 			array(
 				'methods'             => array( 'GET', 'POST' ),
@@ -68,7 +81,7 @@ class SC_MCP_Server {
 		);
 
 		register_rest_route(
-			self::NS,
+			$ns,
 			'/openapi.json',
 			array(
 				'methods'             => 'GET',

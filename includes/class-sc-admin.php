@@ -139,6 +139,18 @@ class SC_Admin {
 				break;
 			// @pro-end
 
+			// @pro-start
+			case 'import_free':
+				$r = SC_Migrate::import();
+				self::redirect( sprintf( 'Imported %d AI key(s), %d activity log entries and %d redirect(s) from Miyuru AI Content Assistant. Your AI tools keep working with their existing key and address.', $r['keys'], $r['log_entries'], $r['redirects'] ) );
+				break;
+
+			case 'deactivate_free':
+				SC_Migrate::deactivate_free();
+				self::redirect( 'Miyuru AI Content Assistant was deactivated. Site Commander now answers on its address too, so nothing needs changing in your AI tools.' );
+				break;
+			// @pro-end
+
 			case 'approve':
 			case 'reject':
 				$pid = isset( $_POST['pending_id'] ) ? sanitize_text_field( wp_unslash( $_POST['pending_id'] ) ) : '';
@@ -440,6 +452,21 @@ class SC_Admin {
 				?>
 			</div>
 
+			<?php // @pro-start ?>
+			<?php if ( SC_Migrate::available() || ( SC_Migrate::imported() && SC_Migrate::free_active() ) ) : ?>
+			<div class="sc-card" id="migrate" style="border-color:#6d4aff">
+				<?php if ( SC_Migrate::available() ) : ?>
+					<h2>Moving from Miyuru AI Content Assistant?</h2>
+					<p class="sc-sub">We found settings from the free plugin. Import its AI keys, activity log, redirects and SEO extras so everything keeps working. Imported keys keep their tool groups and limits; in Site Commander the AI acts as an administrator, so check each key's groups afterwards.</p>
+					<?php self::form_open( 'import_free' ); ?><p><button class="button button-primary">Import from the free plugin</button></p></form>
+				<?php else : ?>
+					<h2>Import done</h2>
+					<p class="sc-sub">You can now deactivate Miyuru AI Content Assistant. Site Commander will answer on its address too, so your AI tools keep working without changes.</p>
+					<?php self::form_open( 'deactivate_free' ); ?><p><button class="button button-primary">Deactivate the free plugin</button></p></form>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
+			<?php // @pro-end ?>
 			<?php $pending = SC_Approval::all(); ?>
 			<?php if ( $pending ) : ?>
 			<div class="sc-card" id="approvals" style="border-color:#dba617">
