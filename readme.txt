@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.9.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ The security check and link checker make HTTP requests to your own site's URLs o
 If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
 
 == Changelog ==
+
+= 1.9.1 =
+* The plugin's "Visit plugin site" link now goes to getsitecommander.com.
 
 = 1.9.0 =
 * Google Search Console (read-only): performance by query, page, country, device or date; quick-win keywords; winners and losers between periods; URL inspection; sitemap status. Connect with a service account key under Site Commander → Search Console.

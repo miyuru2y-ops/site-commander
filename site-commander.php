@@ -1,12 +1,13 @@
 <?php
 /**
  * Plugin Name:       Site Commander
- * Plugin URI:        https://github.com/miyuru2y-ops/site-commander
+ * Plugin URI:        https://getsitecommander.com/
  * Description:       Let any AI (Claude, ChatGPT, Gemini, Cursor, Copilot, n8n, your own agent) manage the WordPress backend: posts, pages, scheduling, media uploads, themes, design (CSS, global styles, templates, theme files), menus, settings and SEO fixes. Exposes one tool set over MCP, a plain REST API and an OpenAPI spec, each AI with its own scoped key.
- * Version:           1.9.0
+ * Version:           1.9.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Site Commander
+ * Author URI:        https://getsitecommander.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       site-commander
@@ -16,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SC_VERSION', '1.9.0' );
+define( 'SC_VERSION', '1.9.1' );
 define( 'SC_FILE', __FILE__ );
 define( 'SC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SC_URL', plugin_dir_url( __FILE__ ) );
