@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.7.4
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,12 @@ This plugin uses the Freemius SDK for licensing, optional opt-in usage data and 
 The security check and link checker make HTTP requests to your own site's URLs only.
 
 == Changelog ==
+
+= 1.8.0 =
+* Brand guide: save your voice, audience, rules, banned words, call to action and link targets once. Every AI sees it when it connects (get_brand_guide, set_brand_guide, check_brand).
+* Staged copies: the AI edits a hidden copy of a live page, you check it with a private preview link, then apply (undoable) or discard.
+* Scheduled jobs: alt text, broken links, plugin updates, security check, SEO audit, speed check or the activity report on a daily or weekly schedule, with an e-mail of the result.
+* WooCommerce: order details, order notes, refunds (recorded only unless you ask for a gateway refund), coupons, variations, bulk price changes and sales with a dry run, stock report, sales report, customers and product categories.
 
 = 1.7.4 =
 * Moving from the free Miyuru AI Content Assistant plugin: one-click import of its AI keys, activity log, redirects and SEO extras. Its MCP/REST address keeps working once it is deactivated.

@@ -100,6 +100,11 @@ class SC_License {
 			'list_forms', 'list_form_entries', 'resize_large_images', 'set_webp_uploads',
 			'list_webhooks', 'add_webhook', 'delete_webhook', 'test_webhook',
 			'list_client_sites', 'client_site_tools', 'run_on_client_site', 'activity_report', 'send_activity_report',
+			// 1.8.0.
+			'create_staged_copy', 'list_staged_copies', 'apply_staged_copy', 'discard_staged_copy',
+			'list_scheduled_jobs', 'save_scheduled_job', 'delete_scheduled_job', 'run_scheduled_job',
+			'get_order', 'add_order_note', 'refund_order', 'list_coupons', 'save_coupon', 'list_variations', 'save_variation',
+			'bulk_update_prices', 'stock_report', 'sales_report', 'list_customers', 'save_product_category',
 		);
 	}
 

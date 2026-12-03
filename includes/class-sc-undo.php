@@ -21,13 +21,13 @@ class SC_Undo {
 		return array(
 			'update_content', 'schedule_content', 'set_seo', 'update_elementor_element', 'update_shortcode_node',
 			'save_product', 'update_media', 'restore_revision', 'update_block', 'insert_block', 'delete_block',
-			'move_block', 'update_acf_fields', 'add_internal_link',
+			'move_block', 'update_acf_fields', 'add_internal_link', 'save_variation', 'save_coupon', 'save_product_category',
 		);
 	}
 
 	/** Tools that create something; undo moves it to the trash. */
 	private static function create_tools() {
-		return array( 'create_content', 'duplicate_content', 'create_translation' );
+		return array( 'create_content', 'duplicate_content', 'create_translation', 'create_staged_copy' );
 	}
 
 	/**
@@ -40,7 +40,13 @@ class SC_Undo {
 				if ( 'restore_revision' === $tool && ! empty( $args['revision_id'] ) ) {
 					$id = (int) wp_get_post_parent_id( (int) $args['revision_id'] );
 				}
-				if ( 'save_product' === $tool && ! $id ) {
+				if ( 'save_variation' === $tool ) {
+					$id = isset( $args['variation_id'] ) ? (int) $args['variation_id'] : 0;
+				}
+				if ( 'save_product_category' === $tool ) {
+					return null;
+				}
+				if ( in_array( $tool, array( 'save_product', 'save_coupon', 'save_variation' ), true ) && ! $id ) {
 					return array( 'kind' => 'create' );
 				}
 				return $id && get_post( $id ) ? array( 'kind' => 'posts', 'posts' => array( self::post_state( $id ) ) ) : null;
@@ -90,6 +96,19 @@ class SC_Undo {
 				$id = (int) WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
 				return $id ? array( 'kind' => 'posts', 'posts' => array( self::post_state( $id ) ) ) : null;
 			}
+			// @pro-start
+			if ( 'apply_staged_copy' === $tool && ! empty( $args['id'] ) ) {
+				$of = (int) get_post_meta( (int) $args['id'], '_sc_staged_of', true );
+				return $of && get_post( $of ) ? array( 'kind' => 'posts', 'posts' => array( self::post_state( $of ) ) ) : null;
+			}
+			if ( 'bulk_update_prices' === $tool && class_exists( 'SC_Tools_Commerce' ) && ! SC_Tools::bool( $args, 'dry_run', true ) ) {
+				$posts = array();
+				foreach ( array_slice( SC_Tools_Commerce::price_targets( $args ), 0, 300 ) as $id ) {
+					$posts[] = self::post_state( $id );
+				}
+				return $posts ? array( 'kind' => 'posts', 'posts' => $posts ) : null;
+			}
+			// @pro-end
 			if ( 'set_custom_css' === $tool ) {
 				return array( 'kind' => 'css', 'css' => wp_get_custom_css() );
 			}
@@ -122,6 +141,8 @@ class SC_Undo {
 				return array( 'sc_home_seo' );
 			case 'set_robots_txt':
 				return array( 'sc_robots_extra' );
+			case 'set_brand_guide':
+				return array( 'sc_brand' );
 			case 'add_redirect':
 			case 'delete_redirect':
 				return array( 'sc_redirects' );
@@ -131,6 +152,9 @@ class SC_Undo {
 				return array( 'sc_snippets' );
 			case 'maintenance_mode':
 				return array( 'sc_settings', 'sc_maintenance_message' );
+			case 'save_scheduled_job':
+			case 'delete_scheduled_job':
+				return array( 'sc_jobs' );
 			// @pro-end
 		}
 		return array();

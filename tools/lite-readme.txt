@@ -25,6 +25,7 @@ You create a key for each AI on the plugin screen and paste it into the assistan
 * Read form entries (Gravity Forms, WPForms, Contact Form 7 with Flamingo, Fluent Forms), moderate and answer comments
 * Create Polylang or WPML translations
 * Check page speed and site health, clear caches
+* Follow your brand guide: voice, audience, banned words, call to action and link targets, saved once for every AI
 
 **What it does not do**
 
@@ -69,6 +70,9 @@ The plugin calls outside services only in these cases:
 * The speed check, broken link check and page fetch tools only request pages of your own site.
 
 == Changelog ==
+
+= 1.8.0 =
+* Brand guide: save your voice, audience, rules, banned words, call to action and link targets once. Every AI sees it when it connects and can check drafts against it.
 
 = 1.7.4 =
 * Settings page: information about the optional paid plugin, which can import this plugin's keys and settings.

@@ -63,6 +63,11 @@ class SC_Tools {
 			SC_Hub::register_tools();
 			// @pro-end
 			SC_Report::register_tools();
+			SC_Brand::register_tools();
+			// @pro-start
+			SC_Staging::register_tools();
+			SC_Jobs::register_tools();
+			// @pro-end
 			SC_Tools_Design::register();
 			SC_Tools_Site::register();
 			SC_Tools_SEO::register();

@@ -255,6 +255,45 @@ class SC_Admin {
 				self::redirect( $r['sent'] ? 'Report sent to ' . $r['to'] . '.' : 'The e-mail could not be sent. Check the site\'s mail setup.', $r['sent'] ? 'success' : 'error' );
 				break;
 
+			case 'brand_save':
+				$in = array();
+				foreach ( array_keys( SC_Brand::fields() ) as $k ) {
+					$in[ $k ] = isset( $_POST[ 'brand_' . $k ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ 'brand_' . $k ] ) ) : '';
+				}
+				SC_Brand::save( $in );
+				self::redirect( 'Brand guide saved. Every AI that connects will see it.' );
+				break;
+
+			// @pro-start
+			case 'job_save':
+			case 'job_delete':
+			case 'job_run':
+			case 'stage_apply':
+			case 'stage_discard':
+				if ( ! SC_License::is_pro() ) {
+					self::redirect( 'Scheduled jobs and staged copies are Pro features. ' . SC_License::upgrade_note(), 'error' );
+				}
+				$id             = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
+				SC_Log::$client = 'WordPress admin';
+				if ( 'job_save' === $do ) {
+					$r = SC_Tools::call(
+						'save_scheduled_job',
+						array(
+							'type'      => isset( $_POST['job_type'] ) ? sanitize_key( $_POST['job_type'] ) : '',
+							'frequency' => isset( $_POST['job_frequency'] ) ? sanitize_key( $_POST['job_frequency'] ) : 'daily',
+							'weekday'   => isset( $_POST['job_weekday'] ) ? absint( $_POST['job_weekday'] ) : 1,
+							'hour'      => isset( $_POST['job_hour'] ) ? absint( $_POST['job_hour'] ) : 7,
+							'email'     => ! empty( $_POST['job_email'] ),
+						)
+					);
+				} else {
+					$map = array( 'job_delete' => 'delete_scheduled_job', 'job_run' => 'run_scheduled_job', 'stage_apply' => 'apply_staged_copy', 'stage_discard' => 'discard_staged_copy' );
+					$r   = SC_Tools::call( $map[ $do ], array( 'id' => 0 === strpos( $do, 'stage' ) ? (int) $id : $id ) );
+				}
+				self::redirect( $r['ok'] ? ( isset( $r['data']['message'] ) ? $r['data']['message'] : 'Done.' ) : $r['error'], $r['ok'] ? 'success' : 'error' );
+				break;
+			// @pro-end
+
 			case 'clear_log':
 				SC_Log::clear();
 				self::redirect( 'Activity log cleared.' );
@@ -730,6 +769,91 @@ class SC_Admin {
 			</div>
 
 			<?php // @pro-end ?>
+			<div class="sc-card" id="brand">
+				<h2>Brand guide</h2>
+				<p class="sc-sub">Tell every AI once how your site should sound. It is shown to the AI when it connects, and it can check drafts against it (banned words, missing call to action, links to add).</p>
+				<?php $sc_brand = SC_Brand::get(); ?>
+				<?php self::form_open( 'brand_save' ); ?>
+					<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+						<?php
+						$sc_ph = array(
+							'voice'    => 'Friendly and plain. Short sentences. Speak to the reader as "you".',
+							'audience' => 'Small business owners who are not technical.',
+							'do'       => 'Use British spelling. Give one concrete example per section.',
+							'dont'     => 'No hype, no exclamation marks, no prices in blog posts.',
+							'banned'   => 'revolutionary, game-changer, delve, unlock',
+							'cta'      => 'Book a free 15-minute call',
+							'links'    => "pricing | https://example.com/pricing\nfree call | https://example.com/contact",
+							'notes'    => 'Our product is called "Acme Cloud" (never "AcmeCloud").',
+						);
+						foreach ( SC_Brand::fields() as $k => $label ) :
+							?>
+							<label><strong><?php echo esc_html( $label ); ?></strong><br>
+								<textarea name="brand_<?php echo esc_attr( $k ); ?>" rows="<?php echo in_array( $k, array( 'banned', 'cta' ), true ) ? 2 : 3; ?>" style="width:100%" placeholder="<?php echo esc_attr( $sc_ph[ $k ] ); ?>"><?php echo esc_textarea( $sc_brand[ $k ] ); ?></textarea>
+							</label>
+						<?php endforeach; ?>
+					</div>
+					<p><?php submit_button( 'Save brand guide', 'secondary', 'submit', false ); ?></p>
+				</form>
+			</div>
+
+			<?php // @pro-start ?>
+			<div class="sc-card" id="staging">
+				<h2>Staged copies</h2>
+				<p class="sc-sub">For big changes, ask the AI to "stage" a page: it edits a hidden copy, you check it with a private preview link, and only then it goes live. Applying can be undone from the activity log.</p>
+				<?php $sc_staged = SC_Staging::all(); ?>
+				<?php if ( ! $sc_staged ) : ?>
+					<p><em>Nothing staged. Try: "Stage the homepage and redesign the hero section."</em></p>
+				<?php else : ?>
+					<table class="widefat striped"><thead><tr><th>Live page</th><th>Copy</th><th>Last edit</th><th></th></tr></thead><tbody>
+					<?php foreach ( $sc_staged as $c ) : ?>
+						<tr>
+							<td><a href="<?php echo esc_url( get_permalink( $c['of'] ) ); ?>" target="_blank"><?php echo esc_html( $c['title'] ); ?></a></td>
+							<td>#<?php echo (int) $c['id']; ?> · <a href="<?php echo esc_url( $c['preview_url'] ); ?>" target="_blank">Preview</a></td>
+							<td><?php echo esc_html( human_time_diff( strtotime( $c['modified'] ), current_time( 'timestamp' ) ) ); ?> ago</td>
+							<td style="display:flex;gap:6px">
+								<?php self::form_open( 'stage_apply' ); ?><input type="hidden" name="id" value="<?php echo (int) $c['id']; ?>"><button class="button button-primary" onclick="return confirm('Put these changes live?')">Apply</button></form>
+								<?php self::form_open( 'stage_discard' ); ?><input type="hidden" name="id" value="<?php echo (int) $c['id']; ?>"><button class="button">Discard</button></form>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody></table>
+				<?php endif; ?>
+			</div>
+
+			<div class="sc-card" id="jobs">
+				<h2>Scheduled jobs</h2>
+				<p class="sc-sub">Routine work that runs on its own, as the account the AI uses, and can e-mail you the result. You or the AI can add jobs; the AI can also change them.</p>
+				<?php $sc_jobs = SC_Jobs::all(); $sc_types = SC_Jobs::types(); $sc_days = array( 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ); ?>
+				<?php if ( $sc_jobs ) : ?>
+					<table class="widefat striped"><thead><tr><th>Job</th><th>When</th><th>Last result</th><th>Next run</th><th></th></tr></thead><tbody>
+					<?php foreach ( $sc_jobs as $j ) : ?>
+						<tr>
+							<td><strong><?php echo esc_html( $j['name'] ); ?></strong><?php echo empty( $j['enabled'] ) ? ' <em>(paused)</em>' : ''; ?><?php echo ! empty( $j['email'] ) ? ' ✉' : ''; ?></td>
+							<td><?php echo esc_html( ( 'weekly' === $j['frequency'] ? 'Every ' . $sc_days[ (int) $j['weekday'] ] : 'Daily' ) . sprintf( ' at %02d:00', $j['hour'] ) ); ?></td>
+							<td style="max-width:360px"><?php echo $j['last_run'] ? esc_html( $j['last_run'] . ' — ' . mb_substr( $j['last'], 0, 200 ) ) : '—'; ?></td>
+							<td><?php echo esc_html( gmdate( 'Y-m-d H:i', (int) $j['next'] ) ); ?></td>
+							<td style="display:flex;gap:6px">
+								<?php self::form_open( 'job_run' ); ?><input type="hidden" name="id" value="<?php echo esc_attr( $j['id'] ); ?>"><button class="button">Run now</button></form>
+								<?php self::form_open( 'job_delete' ); ?><input type="hidden" name="id" value="<?php echo esc_attr( $j['id'] ); ?>"><button class="button">Remove</button></form>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody></table>
+				<?php endif; ?>
+				<?php self::form_open( 'job_save' ); ?>
+					<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+						<select name="job_type"><?php foreach ( $sc_types as $k => $v ) : ?><option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v[0] ); ?></option><?php endforeach; ?></select>
+						<select name="job_frequency"><option value="weekly">every week on</option><option value="daily">every day</option></select>
+						<select name="job_weekday"><?php foreach ( $sc_days as $i => $d ) : ?><option value="<?php echo (int) $i; ?>" <?php selected( $i, 1 ); ?>><?php echo esc_html( $d ); ?></option><?php endforeach; ?></select>
+						at <select name="job_hour"><?php for ( $h = 0; $h < 24; $h++ ) : ?><option value="<?php echo (int) $h; ?>" <?php selected( $h, 7 ); ?>><?php echo esc_html( sprintf( '%02d:00', $h ) ); ?></option><?php endfor; ?></select>
+						<label><input type="checkbox" name="job_email" value="1" checked> e-mail me the result</label>
+						<button class="button button-primary">Add job</button>
+					</p>
+				</form>
+			</div>
+			<?php // @pro-end ?>
+
 			<div class="sc-card" id="report">
 				<h2>Activity report</h2>
 				<p class="sc-sub">E-mail a plain summary of what the AI changed — handy for clients and managers.</p>

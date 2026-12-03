@@ -65,6 +65,8 @@ class SC_Plugin {
 		SC_Guard::init();
 		// @pro-start
 		SC_Webhooks::init();
+		SC_Staging::init();
+		SC_Jobs::init();
 		// @pro-end
 		SC_Report::init();
 		SC_Tools_Extras::init();
@@ -125,6 +127,9 @@ class SC_Plugin {
 	public static function deactivate() {
 		SC_Guard::unschedule();
 		SC_Report::unschedule();
+		// @pro-start
+		SC_Jobs::unschedule();
+		// @pro-end
 		// Nothing destructive: keys and settings stay so reactivation just works.
 	}
 

@@ -220,7 +220,7 @@ class SC_MCP_Server {
 		$scope = $k ? sprintf( 'Your connection key is "%s": allowed tool groups %s%s.', $k['name'], implode( ', ', (array) $k['groups'] ), empty( $k['read_only'] ) ? '' : ' (read-only: you cannot make changes)' ) : '';
 		return implode(
 			"\n",
-			array(
+			array_filter( array(
 				'You are connected to the WordPress site "' . get_bloginfo( 'name' ) . '" (' . home_url() . '). This connection only works for this one site.',
 				$scope,
 				'Call get_site_info first: it gives the site timezone and current local time (needed for scheduling), the active theme (block or classic), and which SEO plugin is active.',
@@ -228,7 +228,12 @@ class SC_MCP_Server {
 				'Design: use set_custom_css for styling tweaks; update_global_styles for block-theme colors/fonts; update_template for block-theme layouts; theme files only when needed. For PHP edits on a theme that gets updates, create_child_theme first.',
 				'SEO: run seo_audit, then fix with bulk_set_seo, fix_image_alts, fix_content_image_alts, add_redirect.',
 				'Deletes go to the trash unless the site owner allowed permanent deletion. Confirm destructive actions with the user before calling them.',
-			)
+				// @pro-start
+				'Big redesigns of a live page: create_staged_copy, edit the copy, give the owner its preview_url, then apply_staged_copy once they approve.',
+				'Routine work (alt text, broken links, updates, security check, reports) can run on its own: save_scheduled_job.',
+				// @pro-end
+				SC_Brand::instructions(),
+			) )
 		);
 	}
 
