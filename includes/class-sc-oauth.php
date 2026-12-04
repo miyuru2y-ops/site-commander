@@ -176,6 +176,27 @@ class SC_OAuth {
 		return (bool) preg_match( '/^[a-z][a-z0-9+.\-]*$/', $s ) && ! in_array( $s, array( 'javascript', 'data', 'file', 'vbscript' ), true );
 	}
 
+	/** Exact match, or for loopback addresses (Claude Code, CLIs) the same URL on any port (RFC 8252). */
+	public static function redirect_allowed( $uri, array $registered ) {
+		if ( in_array( $uri, $registered, true ) ) {
+			return true;
+		}
+		$u = wp_parse_url( $uri );
+		if ( ! $u || 'http' !== ( isset( $u['scheme'] ) ? $u['scheme'] : '' ) || ! in_array( isset( $u['host'] ) ? $u['host'] : '', array( 'localhost', '127.0.0.1', '[::1]' ), true ) ) {
+			return false;
+		}
+		$strip = function ( $p ) {
+			return $p['scheme'] . '://' . $p['host'] . ( isset( $p['path'] ) ? $p['path'] : '' ) . ( isset( $p['query'] ) ? '?' . $p['query'] : '' );
+		};
+		foreach ( $registered as $r ) {
+			$p = wp_parse_url( $r );
+			if ( $p && isset( $p['scheme'], $p['host'] ) && $strip( $p ) === $strip( $u ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static function clients() {
 		$c = get_option( self::CLIENTS, array() );
 		return is_array( $c ) ? $c : array();
@@ -282,7 +303,7 @@ class SC_OAuth {
 			self::fail_page( 'This AI app is not registered with the site (unknown client_id).' );
 		}
 		$redirect = isset( $p['redirect_uri'] ) ? $p['redirect_uri'] : ( 1 === count( $client['redirect_uris'] ) ? $client['redirect_uris'][0] : '' );
-		if ( ! in_array( $redirect, $client['redirect_uris'], true ) ) {
+		if ( ! self::redirect_allowed( $redirect, $client['redirect_uris'] ) ) {
 			self::fail_page( 'The return address does not match the one the app registered.' );
 		}
 		$state = isset( $p['state'] ) ? array( 'state' => $p['state'] ) : array();
