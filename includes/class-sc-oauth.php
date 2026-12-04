@@ -69,7 +69,44 @@ class SC_OAuth {
 			'code_challenge_methods_supported'      => array( 'S256' ),
 			'token_endpoint_auth_methods_supported' => array( 'none', 'client_secret_post', 'client_secret_basic' ),
 			'scopes_supported'                      => array( 'read', 'write' ),
+			'client_id_metadata_document_supported' => true,
 		);
+	}
+
+	/**
+	 * Look up a client: one that registered here, or (Client ID Metadata Document, used by
+	 * Claude and newer MCP apps) an https client_id that points to the app's own JSON
+	 * description. The document is fetched with WordPress's safe HTTP API and cached.
+	 */
+	public static function client( $client_id ) {
+		$client_id = (string) $client_id;
+		$clients   = self::clients();
+		if ( isset( $clients[ $client_id ] ) ) {
+			return $clients[ $client_id ];
+		}
+		$u = wp_parse_url( $client_id );
+		if ( ! $u || 'https' !== ( isset( $u['scheme'] ) ? $u['scheme'] : '' ) || empty( $u['host'] ) || empty( $u['path'] ) || '/' === $u['path'] || isset( $u['fragment'] ) || isset( $u['user'] ) ) {
+			return null;
+		}
+		$cache = 'sc_oauth_cimd_' . md5( $client_id );
+		$doc   = get_transient( $cache );
+		if ( ! is_array( $doc ) ) {
+			$res = wp_safe_remote_get( $client_id, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 65536, 'headers' => array( 'Accept' => 'application/json' ) ) );
+			if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+				return null;
+			}
+			$doc = json_decode( wp_remote_retrieve_body( $res ), true );
+			if ( ! is_array( $doc ) || ! isset( $doc['client_id'] ) || $doc['client_id'] !== $client_id || empty( $doc['redirect_uris'] ) || ! is_array( $doc['redirect_uris'] ) ) {
+				return null;
+			}
+			set_transient( $cache, $doc, HOUR_IN_SECONDS );
+		}
+		$uris = array_values( array_filter( $doc['redirect_uris'], array( __CLASS__, 'valid_redirect' ) ) );
+		if ( ! $uris ) {
+			return null;
+		}
+		$name = isset( $doc['client_name'] ) ? mb_substr( sanitize_text_field( (string) $doc['client_name'] ), 0, 60 ) : '';
+		return array( 'name' => '' !== $name ? $name : $u['host'], 'redirect_uris' => $uris, 'created' => '', 'used' => true, 'cimd' => true );
 	}
 
 	/* ------------------------------------------------------- Discovery */
@@ -236,9 +273,8 @@ class SC_OAuth {
 	}
 
 	public static function authorize() {
-		$p       = self::params();
-		$clients = self::clients();
-		$client  = isset( $p['client_id'], $clients[ $p['client_id'] ] ) ? $clients[ $p['client_id'] ] : null;
+		$p      = self::params();
+		$client = isset( $p['client_id'] ) ? self::client( $p['client_id'] ) : null;
 		if ( ! SC_Plugin::setting( 'enabled' ) ) {
 			self::fail_page( 'Connections are switched off on this site.' );
 		}
@@ -295,7 +331,7 @@ class SC_OAuth {
 		$read_only = isset( $p['scope'] ) && false === strpos( $p['scope'], 'write' ) && false !== strpos( $p['scope'], 'read' );
 		$site      = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$html      = '<h1>Connect ' . esc_html( $client['name'] ) . ' to ' . esc_html( $site ) . '?</h1>'
-			. '<p class="muted">Requested from <code>' . esc_html( (string) $host ) . '</code>. Only approve if you just started this from your AI app.</p>'
+			. '<p class="muted">' . ( ! empty( $client['cimd'] ) ? 'App verified by <code>' . esc_html( (string) wp_parse_url( $p['client_id'], PHP_URL_HOST ) ) . '</code>. ' : '' ) . 'Returns to <code>' . esc_html( (string) $host ) . '</code>. Only approve if you just started this from your AI app.</p>'
 			. '<form method="post" action="' . esc_url( self::authorize_url() ) . '">' . $hidden . wp_nonce_field( 'sc_oauth_' . $p['client_id'], '_wpnonce', true, false )
 			. '<label class="opt"><input type="radio" name="access" value="full"' . ( $read_only ? '' : ' checked' ) . '><strong>Read and make changes</strong><br><span class="muted">Posts, pages, media, SEO and everything else Site Commander can do. Changes are logged and most can be undone.</span></label>'
 			. '<label class="opt"><input type="radio" name="access" value="read"' . ( $read_only ? ' checked' : '' ) . '><strong>Read only</strong><br><span class="muted">It can look but not change anything.</span></label>'
@@ -337,8 +373,8 @@ class SC_OAuth {
 		if ( ! $client_id && $auth && preg_match( '/^\s*Basic\s+(\S+)/i', $auth, $m ) ) {
 			$client_id = rawurldecode( (string) strtok( (string) base64_decode( $m[1] ), ':' ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
 		}
-		$clients = self::clients();
-		if ( ! isset( $clients[ $client_id ] ) ) {
+		$client = self::client( $client_id );
+		if ( ! $client ) {
 			return self::error( 'invalid_client', 'Unknown client.', 401 );
 		}
 
@@ -358,9 +394,12 @@ class SC_OAuth {
 			if ( strlen( $verifier ) < 43 || ! hash_equals( $data['challenge'], $calc ) ) {
 				return self::error( 'invalid_grant', 'PKCE check failed.' );
 			}
-			$clients[ $client_id ]['used'] = true;
-			update_option( self::CLIENTS, $clients, false );
-			list( $res, $rec ) = self::issue( $clients[ $client_id ]['name'], ! empty( $data['read_only'] ), $client_id );
+			$clients = self::clients();
+			if ( isset( $clients[ $client_id ] ) ) {
+				$clients[ $client_id ]['used'] = true;
+				update_option( self::CLIENTS, $clients, false );
+			}
+			list( $res, $rec ) = self::issue( $client['name'], ! empty( $data['read_only'] ), $client_id );
 			SC_Log::$client = $rec['name'];
 			SC_Log::add( 'create_key', array( 'name' => $rec['name'] ), true, 'Connected "' . $rec['name'] . '" with one-click approval' . ( $rec['read_only'] ? ' (read-only).' : '.' ) );
 			return $res;
