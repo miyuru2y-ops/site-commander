@@ -637,6 +637,10 @@ class SC_Tools_Content {
 		$builder = SC_Tools_Builders::detect( $p );
 		if ( 'elementor' === $builder && isset( $a['content'] ) ) {
 			$msg .= ' Warning: this page is built with Elementor, which ignores post content. Use get_elementor_data and update_elementor_element to change what visitors see.';
+		} elseif ( 'bricks' === $builder && isset( $a['content'] ) ) {
+			$msg .= ' Warning: this page is built with Bricks, which ignores post content. Use get_bricks_data and update_bricks_element.';
+		} elseif ( 'breakdance' === $builder && isset( $a['content'] ) ) {
+			$msg .= ' Warning: this page is built with Breakdance, which ignores post content. Use get_breakdance_data and update_breakdance_element.';
 		} elseif ( in_array( $builder, array( 'divi', 'wpbakery' ), true ) && isset( $a['content'] ) ) {
 			$msg .= " Note: this page uses the $builder builder (shortcodes). Prefer get_shortcode_layout and update_shortcode_node, which change one module without touching the rest of the layout.";
 		}

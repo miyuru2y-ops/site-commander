@@ -66,6 +66,7 @@ class SC_Plugin {
 		// @pro-start
 		SC_Webhooks::init();
 		SC_Staging::init();
+		SC_White_Label::init();
 		SC_Jobs::init();
 		// @pro-end
 		SC_Report::init();
@@ -75,6 +76,16 @@ class SC_Plugin {
 		if ( is_admin() ) {
 			SC_Admin::init();
 		}
+	}
+
+	/** The plugin's display name (an agency's own name when white label is on). */
+	public static function brand() {
+		// @pro-start
+		if ( class_exists( 'SC_White_Label' ) ) {
+			return SC_White_Label::name();
+		}
+		// @pro-end
+		return 'Site Commander';
 	}
 
 	public static function activate() {

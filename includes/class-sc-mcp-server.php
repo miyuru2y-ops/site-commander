@@ -146,7 +146,7 @@ class SC_MCP_Server {
 						'capabilities'    => array( 'tools' => array( 'listChanged' => false ) ),
 						'serverInfo'      => array(
 							'name'    => 'site-commander',
-							'title'   => 'Site Commander – ' . get_bloginfo( 'name' ),
+							'title'   => SC_Plugin::brand() . ' – ' . get_bloginfo( 'name' ),
 							'version' => SC_VERSION,
 						),
 						'instructions'    => self::instructions(),
@@ -365,7 +365,7 @@ class SC_MCP_Server {
 		$spec = array(
 			'openapi'    => '3.1.0',
 			'info'       => array(
-				'title'       => 'Site Commander – ' . get_bloginfo( 'name' ),
+				'title'       => SC_Plugin::brand() . ' – ' . get_bloginfo( 'name' ),
 				'version'     => SC_VERSION,
 				'description' => 'Manage the WordPress site ' . home_url() . ' (posts, pages, scheduling, media, design, SEO). Call get_site_info first.',
 			),

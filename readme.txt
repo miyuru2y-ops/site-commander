@@ -4,17 +4,19 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let any AI (Claude, ChatGPT, Cursor, n8n) manage your WordPress site in plain language: posts, media, design, SEO and security.
+Connect Claude, ChatGPT or Cursor to WordPress in one click and manage the whole site directly: no relay server, no daily limits.
 
 == Description ==
 
-Site Commander connects an AI assistant to your WordPress site. You create a separate, scoped key for each AI, paste it into the assistant, and then ask for things in plain language: "publish this post", "fix the missing alt text", "update my plugins".
+Site Commander connects an AI assistant to your WordPress site, then you ask for things in plain language: "publish this post", "fix the missing alt text", "update my plugins".
 
-It exposes the site-management tools over MCP (Model Context Protocol), a plain REST API and an OpenAPI spec.
+**Direct, not relayed.** The MCP server runs inside your own WordPress, so your AI talks to your site directly. No middleman service, no daily tool-call limits.
+
+**One-click connect.** In Claude, ChatGPT, Cursor or VS Code, add your site's address as a custom connector and click Approve. No key to copy. For n8n, Make and scripts you can still create scoped keys. Tools are offered over MCP, a plain REST API and an OpenAPI spec.
 
 **What an AI can do**
 
@@ -68,9 +70,18 @@ This plugin uses the Freemius SDK for licensing, optional opt-in usage data and 
 
 The security check and link checker make HTTP requests to your own site's URLs only.
 
+Stock photo search, only when your AI uses it, searches Openverse (api.openverse.org) or, if you saved your own access key, Unsplash (api.unsplash.com) with the words of the search, and downloads the photo you choose. Openverse terms: https://docs.openverse.org/terms_of_service.html. Unsplash terms: https://unsplash.com/terms, privacy: https://unsplash.com/privacy.
+
+One-click connect reads the public description of an AI app (for example from claude.ai) when the app identifies itself with a web address. No site data is sent.
+
 If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
 
 == Changelog ==
+
+= 2.1.0 =
+* Bricks and Breakdance: read a page's elements and change one element's text, links or images (get_bricks_data, update_bricks_element, get_breakdance_data, update_breakdance_element). Can be undone.
+* Stock photos: search Openverse, or Unsplash with your own access key, and import a photo with alt text and the photographer's credit.
+* White label: show the plugin under your agency's name in the Plugins list, the admin menu and to AI apps, and hide upgrade and account links.
 
 = 2.0.5 =
 * Staged copy preview links now use ?sc_preview=, because some hosting firewalls block URLs with a parameter named sc_token (old links still work where the host allows them).

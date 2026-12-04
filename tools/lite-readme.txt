@@ -8,19 +8,22 @@ Stable tag: {version}
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let any AI (Claude, ChatGPT, Cursor, n8n) work on your WordPress content, media and SEO, with a separate key per AI, undo and approval.
+Connect Claude, ChatGPT or Cursor to WordPress in one click. Direct to your site: no relay server, no account, no daily limits.
 
 == Description ==
 
 Miyuru AI Content Assistant connects an AI assistant to your WordPress site so it can do content and SEO work for you in plain language: "write a draft about our opening hours", "fix the missing alt text", "add a redirect from the old page".
 
-You create a key for each AI on the plugin screen and paste it into the assistant. The plugin offers its tools over MCP (Model Context Protocol), a plain REST API and an OpenAPI description.
+**Direct, not relayed.** The MCP server runs inside your own WordPress. Your AI talks to your site directly: there is no middleman service, no account to create and no daily limit on how much your AI can do.
+
+**One-click connect.** In Claude, ChatGPT, Cursor or VS Code, add your site's address as a custom connector and click Approve on your site. No key to copy. For n8n, Make, scripts and other tools you can still create a key. The plugin offers its tools over MCP (Model Context Protocol), a plain REST API and an OpenAPI description.
 
 **What an AI can do**
 
 * Write, edit and schedule posts and pages; categories, tags, revisions and custom fields
 * Edit one Gutenberg block at a time, ACF fields, block templates, menus and widgets
-* Upload media and set alt text and featured images; find heavy images
+* Upload media and set alt text and featured images; find heavy images; search free stock photos (Openverse, or Unsplash with your own key) and import them with the photographer's credit
+* Change text, links and images on Elementor, Bricks and Breakdance pages one element at a time
 * SEO: titles, meta descriptions, schema, redirects, robots.txt, broken links, internal links, a 404 log (works with Yoast, Rank Math, SEOPress and AIOSEO)
 * Read form entries (Gravity Forms, WPForms, Contact Form 7 with Flamingo, Fluent Forms), moderate and answer comments
 * Create Polylang or WPML translations
@@ -68,8 +71,14 @@ The plugin calls outside services only in these cases:
 
 * The security check, only if you turn it on or run it, downloads the official checksums of WordPress core (api.wordpress.org) and of active plugins (downloads.wordpress.org) to compare with your files. No site data is sent apart from the WordPress and plugin versions in the request. https://wordpress.org/about/privacy/
 * The speed check, broken link check and page fetch tools only request pages of your own site.
+* Stock photo search, only when your AI uses it: searches Openverse (api.openverse.org) with the words of the search, or Unsplash (api.unsplash.com) if you saved your own Unsplash access key, and downloads the photo you choose. Openverse: https://docs.openverse.org/terms_of_service.html and https://wordpress.org/about/privacy/ . Unsplash: https://unsplash.com/terms and https://unsplash.com/privacy
+* One-click connect: when an AI app identifies itself with a web address (for example Claude), the plugin reads that app's public description from that address to show its name and check its return address. No site data is sent.
 
 == Changelog ==
+
+= 2.1.0 =
+* Bricks and Breakdance: read a page's elements and change one element's text, links or images. Can be undone.
+* Stock photos: search Openverse, or Unsplash with your own access key, and import a photo with alt text and the photographer's credit.
 
 = 2.0.5 =
 * Staged copy preview links now use ?sc_preview=, because some hosting firewalls block URLs with a parameter named sc_token (old links still work where the host allows them).

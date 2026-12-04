@@ -64,6 +64,7 @@ class SC_Tools {
 			// @pro-end
 			SC_Report::register_tools();
 			SC_Brand::register_tools();
+			SC_Stock::register_tools();
 			SC_OAuth::register_tools();
 			// @pro-start
 			SC_Staging::register_tools();
@@ -78,6 +79,7 @@ class SC_Tools {
 			SC_Tools_Commerce::register();
 			SC_Tools_Builders::register();
 			SC_Tools_Shortcode_Builders::register();
+			SC_Tools_Visual_Builders::register();
 			/**
 			 * Let developers add their own tools:
 			 * add_action( 'sc_register_tools', function () { SC_Tools::add( 'my_tool', [...] ); } );

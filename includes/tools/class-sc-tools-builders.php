@@ -21,6 +21,10 @@ class SC_Tools_Builders {
 		if ( ! $post ) {
 			return 'classic';
 		}
+		$visual = SC_Tools_Visual_Builders::detect( $post->ID );
+		if ( $visual ) {
+			return $visual;
+		}
 		if ( 'builder' === get_post_meta( $post->ID, '_elementor_edit_mode', true ) || get_post_meta( $post->ID, '_elementor_data', true ) ) {
 			return 'elementor';
 		}

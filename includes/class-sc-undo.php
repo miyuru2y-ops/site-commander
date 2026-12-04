@@ -19,7 +19,7 @@ class SC_Undo {
 	/** Tools whose target is one post given as `id`. */
 	private static function post_tools() {
 		return array(
-			'update_content', 'schedule_content', 'set_seo', 'update_elementor_element', 'update_shortcode_node',
+			'update_content', 'schedule_content', 'set_seo', 'update_elementor_element', 'update_shortcode_node', 'update_bricks_element', 'update_breakdance_element',
 			'save_product', 'update_media', 'restore_revision', 'update_block', 'insert_block', 'delete_block',
 			'move_block', 'update_acf_fields', 'add_internal_link', 'save_variation', 'save_coupon', 'save_product_category',
 		);

@@ -32,7 +32,7 @@ class SC_Admin {
 
 	public static function menu() {
 		$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" d="M10 1.5l2.1 4.6 4.9.6-3.6 3.4.9 4.9L10 12.6 5.7 15l.9-4.9L3 6.7l4.9-.6z"/></svg>' );
-		add_menu_page( 'Site Commander', 'Site Commander', 'manage_options', self::PAGE, array( __CLASS__, 'render' ), $icon, 81 );
+		add_menu_page( SC_Plugin::brand(), SC_Plugin::brand(), 'manage_options', self::PAGE, array( __CLASS__, 'render' ), $icon, 81 );
 	}
 
 	public static function notices() {
@@ -255,6 +255,11 @@ class SC_Admin {
 				self::redirect( $r['sent'] ? 'Report sent to ' . $r['to'] . '.' : 'The e-mail could not be sent. Check the site\'s mail setup.', $r['sent'] ? 'success' : 'error' );
 				break;
 
+			case 'unsplash_save':
+				SC_Stock::set_unsplash_key( isset( $_POST['unsplash_key'] ) ? sanitize_text_field( wp_unslash( $_POST['unsplash_key'] ) ) : '' );
+				self::redirect( SC_Stock::unsplash_key() ? 'Unsplash access key saved. Your AI can now search Unsplash.' : 'Unsplash key removed. Photo search uses Openverse.' );
+				break;
+
 			case 'brand_save':
 				$in = array();
 				foreach ( array_keys( SC_Brand::fields() ) as $k ) {
@@ -292,6 +297,22 @@ class SC_Admin {
 				}
 				self::redirect( $r['ok'] ? ( isset( $r['data']['message'] ) ? $r['data']['message'] : 'Done.' ) : $r['error'], $r['ok'] ? 'success' : 'error' );
 				break;
+			case 'white_label':
+				if ( ! SC_License::is_pro() ) {
+					self::redirect( 'White label is a Pro feature. ' . SC_License::upgrade_note(), 'error' );
+				}
+				SC_White_Label::save(
+					array(
+						'name'        => isset( $_POST['wl_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wl_name'] ) ) : '',
+						'author'      => isset( $_POST['wl_author'] ) ? sanitize_text_field( wp_unslash( $_POST['wl_author'] ) ) : '',
+						'author_url'  => isset( $_POST['wl_author_url'] ) ? esc_url_raw( wp_unslash( $_POST['wl_author_url'] ) ) : '',
+						'description' => isset( $_POST['wl_description'] ) ? sanitize_text_field( wp_unslash( $_POST['wl_description'] ) ) : '',
+						'hide_links'  => ! empty( $_POST['wl_hide_links'] ),
+					)
+				);
+				self::redirect( SC_White_Label::active() ? 'White label saved. The plugin now shows as "' . SC_White_Label::name() . '".' : 'White label turned off.' );
+				break;
+
 			case 'gsc_connect':
 			case 'gsc_property':
 			case 'gsc_disconnect':
@@ -408,7 +429,7 @@ class SC_Admin {
 		<div class="wrap sc-wrap">
 
 			<div class="sc-head">
-				<h1>Site Commander</h1>
+				<h1><?php echo esc_html( SC_Plugin::brand() ); ?></h1>
 				<?php if ( $s['enabled'] && SC_Auth::has_key() ) : ?>
 					<span class="sc-pill sc-on">AI access on</span>
 				<?php else : ?>
@@ -822,6 +843,14 @@ class SC_Admin {
 				</form>
 			</div>
 
+			<div class="sc-card" id="photos">
+				<h2>Stock photos</h2>
+				<p class="sc-sub">Your AI can find free photos and add them to the media library with alt text and the photographer's credit. Without a key it searches Openverse (openly licensed photos that allow commercial use). For Unsplash, create a free app at <a href="https://unsplash.com/developers" target="_blank" rel="noopener">unsplash.com/developers</a> and paste its <em>Access Key</em> here.</p>
+				<?php self::form_open( 'unsplash_save' ); ?>
+					<p><input type="password" name="unsplash_key" class="regular-text" autocomplete="off" placeholder="<?php echo SC_Stock::unsplash_key() ? esc_attr( 'Saved (…' . substr( SC_Stock::unsplash_key(), -4 ) . '). Leave empty and save to remove.' ) : 'Unsplash Access Key (optional)'; ?>"> <button class="button">Save</button></p>
+				</form>
+			</div>
+
 			<?php // @pro-start ?>
 			<div class="sc-card" id="staging">
 				<h2>Staged copies</h2>
@@ -877,6 +906,22 @@ class SC_Admin {
 					</p>
 				</form>
 			</div>
+			<div class="sc-card" id="white-label">
+				<h2>White label</h2>
+				<p class="sc-sub">For agencies: show this plugin under your own name on client sites, in the Plugins list, the admin menu, this page and to AI apps that connect. Leave the name empty to turn it off.</p>
+				<?php $sc_wl = SC_White_Label::get(); ?>
+				<?php self::form_open( 'white_label' ); ?>
+					<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+						<label><strong>Plugin name</strong><br><input type="text" name="wl_name" class="regular-text" style="width:100%" value="<?php echo esc_attr( $sc_wl['name'] ); ?>" placeholder="e.g. Acme Site Assistant"></label>
+						<label><strong>Author</strong><br><input type="text" name="wl_author" class="regular-text" style="width:100%" value="<?php echo esc_attr( $sc_wl['author'] ); ?>" placeholder="e.g. Acme Digital"></label>
+						<label><strong>Author website</strong><br><input type="url" name="wl_author_url" class="regular-text" style="width:100%" value="<?php echo esc_attr( $sc_wl['author_url'] ); ?>" placeholder="https://acme.example"></label>
+						<label><strong>Description in the Plugins list</strong><br><input type="text" name="wl_description" class="regular-text" style="width:100%" value="<?php echo esc_attr( $sc_wl['description'] ); ?>" placeholder="Optional"></label>
+					</div>
+					<p><label><input type="checkbox" name="wl_hide_links" value="1" <?php checked( $sc_wl['hide_links'] ); ?>> Hide upgrade, account and licence links and notices</label></p>
+					<p><button class="button button-primary">Save white label</button></p>
+				</form>
+			</div>
+
 			<div class="sc-card" id="gsc">
 				<h2>Search Console</h2>
 				<p class="sc-sub">Let the AI read your Google Search Console data (read-only): clicks, positions, quick wins, winners and losers, and why a page is not indexed.</p>

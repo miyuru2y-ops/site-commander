@@ -107,6 +107,8 @@ class SC_License {
 			'bulk_update_prices', 'stock_report', 'sales_report', 'list_customers', 'save_product_category',
 			// 1.9.0.
 			'gsc_status', 'gsc_performance', 'gsc_opportunities', 'gsc_changes', 'gsc_inspect_url', 'gsc_sitemaps',
+			// 2.1.0.
+			'get_bricks_data', 'update_bricks_element', 'get_breakdance_data', 'update_breakdance_element', 'search_stock_photos', 'import_stock_photo',
 		);
 	}
 

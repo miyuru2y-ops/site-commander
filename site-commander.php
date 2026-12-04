@@ -3,7 +3,7 @@
  * Plugin Name:       Site Commander
  * Plugin URI:        https://getsitecommander.com/
  * Description:       Let any AI (Claude, ChatGPT, Gemini, Cursor, Copilot, n8n, your own agent) manage the WordPress backend: posts, pages, scheduling, media uploads, themes, design (CSS, global styles, templates, theme files), menus, settings and SEO fixes. Exposes one tool set over MCP, a plain REST API and an OpenAPI spec, each AI with its own scoped key.
- * Version:           2.0.5
+ * Version:           2.1.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Site Commander
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SC_VERSION', '2.0.5' );
+define( 'SC_VERSION', '2.1.0' );
 define( 'SC_FILE', __FILE__ );
 define( 'SC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SC_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +35,8 @@ require_once SC_DIR . 'includes/class-sc-webhooks.php';
 require_once SC_DIR . 'includes/class-sc-hub.php';
 require_once SC_DIR . 'includes/class-sc-report.php';
 require_once SC_DIR . 'includes/class-sc-brand.php';
+require_once SC_DIR . 'includes/class-sc-stock.php';
+require_once SC_DIR . 'includes/class-sc-white-label.php';
 require_once SC_DIR . 'includes/class-sc-review.php';
 require_once SC_DIR . 'includes/class-sc-oauth.php';
 require_once SC_DIR . 'includes/class-sc-staging.php';
@@ -51,6 +53,7 @@ require_once SC_DIR . 'includes/tools/class-sc-tools-dev.php';
 require_once SC_DIR . 'includes/tools/class-sc-tools-commerce.php';
 require_once SC_DIR . 'includes/tools/class-sc-tools-builders.php';
 require_once SC_DIR . 'includes/tools/class-sc-tools-shortcode-builders.php';
+require_once SC_DIR . 'includes/tools/class-sc-tools-visual-builders.php';
 require_once SC_DIR . 'includes/tools/class-sc-tools-blocks.php';
 require_once SC_DIR . 'includes/tools/class-sc-tools-extras.php';
 require_once SC_DIR . 'includes/class-sc-seo-frontend.php';
