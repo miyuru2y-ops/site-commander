@@ -69,6 +69,7 @@ class SC_Plugin {
 		SC_Jobs::init();
 		// @pro-end
 		SC_Report::init();
+		// @lite: SC_Review::init();
 		SC_Tools_Extras::init();
 		if ( is_admin() ) {
 			SC_Admin::init();

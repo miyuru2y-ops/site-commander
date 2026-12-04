@@ -71,6 +71,9 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 1.9.2 =
+* After a week of use, a one-time, dismissible request to leave a review (only for admins, only on the Dashboard, Plugins and the plugin's own page).
+
 = 1.8.0 =
 * Brand guide: save your voice, audience, rules, banned words, call to action and link targets once. Every AI sees it when it connects and can check drafts against it.
 
