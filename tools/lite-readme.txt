@@ -71,6 +71,9 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 2.0.2 =
+* AI apps now detect one-click sign-in automatically (the MCP address answers a GET without a key with the sign-in hint).
+
 = 2.0.1 =
 * One-click connect now also accepts apps that identify themselves with a Client ID Metadata Document (how Claude connects by default).
 

@@ -48,7 +48,8 @@ class SC_MCP_Server {
 					'callback'            => function () {
 						return new WP_REST_Response( array( 'error' => 'This server does not offer an SSE stream. Use POST.' ), 405, array( 'Allow' => 'POST, DELETE' ) );
 					},
-					'permission_callback' => '__return_true',
+					// Without a key, answer 401 with the sign-in hint so AI apps can detect OAuth from a GET too.
+					'permission_callback' => array( 'SC_Auth', 'permission' ),
 				),
 				array(
 					'methods'             => 'DELETE',
