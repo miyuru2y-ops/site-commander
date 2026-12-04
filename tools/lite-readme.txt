@@ -71,6 +71,10 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 2.0.5 =
+* Staged copy preview links now use ?sc_preview=, because some hosting firewalls block URLs with a parameter named sc_token (old links still work where the host allows them).
+* The connection log no longer fills up with repeated optional stream checks from ChatGPT.
+
 = 2.0.4 =
 * One-click connect works on hosts whose firewall blocks /.well-known/ for apps like Claude: the sign-in details now also live under /wp-json/.
 

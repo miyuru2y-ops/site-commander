@@ -210,7 +210,10 @@ class SC_OAuth {
 	public static function challenge( $response, $server, $request ) {
 		if ( $response instanceof WP_REST_Response && 401 === $response->get_status() && preg_match( '#/mcp$#', $request->get_route() ) ) {
 			$response->header( 'WWW-Authenticate', 'Bearer resource_metadata="' . self::rest( 'resource' ) . '"' );
-			self::trace( 'mcp 401', $request->get_method() . ' without a valid key' );
+			// Some apps (ChatGPT/Codex) probe the optional GET stream without their token over and over; log POSTs only.
+			if ( 'GET' !== $request->get_method() ) {
+				self::trace( 'mcp 401', $request->get_method() . ' without a valid key' );
+			}
 		}
 		return $response;
 	}

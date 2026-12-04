@@ -19,15 +19,16 @@ class SC_Staging {
 		add_filter( 'request', array( __CLASS__, 'preview_request' ) );
 	}
 
-	/** The private preview link: ?sc_stage=<copy id>&sc_token=<token>. */
+	/** The private preview link: ?sc_stage=<copy id>&sc_preview=<token>. */
 	public static function preview_url( $copy_id ) {
-		return add_query_arg( array( 'sc_stage' => (int) $copy_id, 'sc_token' => get_post_meta( $copy_id, self::TOKEN, true ) ), home_url( '/' ) );
+		// "sc_preview", not "sc_token": some hosting firewalls block any URL with a parameter named like that.
+		return add_query_arg( array( 'sc_stage' => (int) $copy_id, 'sc_preview' => get_post_meta( $copy_id, self::TOKEN, true ) ), home_url( '/' ) );
 	}
 
 	private static function requested_copy() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only preview; the token is the check.
 		$id    = isset( $_GET['sc_stage'] ) ? absint( $_GET['sc_stage'] ) : 0;
-		$token = isset( $_GET['sc_token'] ) ? sanitize_text_field( wp_unslash( $_GET['sc_token'] ) ) : '';
+		$token = isset( $_GET['sc_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['sc_preview'] ) ) : ( isset( $_GET['sc_token'] ) ? sanitize_text_field( wp_unslash( $_GET['sc_token'] ) ) : '' );
 		// phpcs:enable
 		if ( ! $id || strlen( $token ) < 20 ) {
 			return null;

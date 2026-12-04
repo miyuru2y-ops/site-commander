@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ The security check and link checker make HTTP requests to your own site's URLs o
 If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
 
 == Changelog ==
+
+= 2.0.5 =
+* Staged copy preview links now use ?sc_preview=, because some hosting firewalls block URLs with a parameter named sc_token (old links still work where the host allows them).
+* The connection log no longer fills up with repeated optional stream checks from ChatGPT.
 
 = 2.0.4 =
 * One-click connect works on hosts whose firewall blocks /.well-known/ for apps like Claude: the sign-in details now also live under /wp-json/.
