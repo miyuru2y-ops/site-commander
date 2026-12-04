@@ -71,6 +71,9 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 2.0.0 =
+* One-click connect: paste only the MCP server URL into Claude, ChatGPT, Cursor or VS Code and click Approve on your site. No key to copy. Built-in OAuth 2.1 (PKCE, dynamic client registration); each app gets its own connection you can limit or remove.
+
 = 1.9.2 =
 * After a week of use, a one-time, dismissible request to leave a review (only for admins, only on the Dashboard, Plugins and the plugin's own page).
 

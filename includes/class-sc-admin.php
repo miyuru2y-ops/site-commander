@@ -467,7 +467,7 @@ class SC_Admin {
 						</tbody>
 					</table>
 				<?php else : ?>
-					<p><strong>No AI is connected yet.</strong> Add your first connection below.</p>
+					<p><strong>No AI is connected yet.</strong> Quickest way: in Claude, ChatGPT, Cursor or VS Code add a custom MCP connector with the server URL below (no key) and click <em>Approve</em> when this site asks. Or create a key below.</p>
 				<?php endif; ?>
 
 				<details class="sc-client" <?php echo SC_Auth::has_key() ? '' : 'open'; ?>>
@@ -491,7 +491,7 @@ class SC_Admin {
 				<?php
 				self::code_block(
 					'Claude (claude.ai, desktop, mobile) — custom connector',
-					"Add a custom connector and paste this as the server URL:\n$mcp_key"
+					"Easiest (one click): Settings → Connectors → Add custom connector, paste only this URL and click Connect. Claude opens this site, you click Approve, done:\n$mcp\n\nOr, with a key from above:\n$mcp_key"
 				);
 				self::code_block(
 					'Claude Code (terminal)',
@@ -499,7 +499,7 @@ class SC_Admin {
 				);
 				self::code_block(
 					'ChatGPT — connector (MCP) or Custom GPT Actions',
-					"MCP connector: use this URL (no extra auth):\n$mcp_key\n\nCustom GPT → Actions → Import from URL:\n$openapi\nAuthentication: API Key → Bearer → paste your key"
+					"MCP connector (one click): paste this URL, choose OAuth, then Approve on this site:\n$mcp\n\nOr with no auth, using a key:\n$mcp_key\n\nCustom GPT → Actions → Import from URL:\n$openapi\nAuthentication: API Key → Bearer → paste your key"
 				);
 				self::code_block(
 					'Cursor / Windsurf / VS Code (mcp.json)',
