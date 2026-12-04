@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ The security check and link checker make HTTP requests to your own site's URLs o
 If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
 
 == Changelog ==
+
+= 2.0.4 =
+* One-click connect works on hosts whose firewall blocks /.well-known/ for apps like Claude: the sign-in details now also live under /wp-json/.
 
 = 2.0.3 =
 * Connection log: the last 40 one-click sign-in events with the reason for any failure (get_connection_log tool).

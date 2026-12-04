@@ -71,6 +71,9 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 2.0.4 =
+* One-click connect works on hosts whose firewall blocks /.well-known/ for apps like Claude: the sign-in details now also live under /wp-json/.
+
 = 2.0.3 =
 * Connection log: the last 40 one-click sign-in events with the reason for any failure (get_connection_log tool).
 * One-click connect also answers /authorize, /token and /register on the site root for older MCP apps, and accepts Claude Code's local sign-in on any port.

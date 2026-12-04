@@ -61,8 +61,16 @@ class SC_OAuth {
 
 	/* --------------------------------------------------------------- URLs */
 
+	/**
+	 * The issuer lives under the REST API path, so apps can find its metadata at
+	 * <issuer>/.well-known/openid-configuration inside /wp-json/. Many hosts' bot filters
+	 * block /.well-known/ on the site root for non-browser clients; /wp-json/ gets through.
+	 */
 	public static function issuer() {
-		return untrailingslashit( home_url() );
+		if ( '' === (string) get_option( 'permalink_structure' ) ) {
+			return untrailingslashit( home_url() ); // Plain permalinks: REST URLs carry a query string.
+		}
+		return untrailingslashit( rest_url( SC_MCP_Server::NS ) );
 	}
 
 	public static function mcp_url() {
@@ -210,6 +218,9 @@ class SC_OAuth {
 	public static function routes() {
 		$ns = SC_MCP_Server::NS;
 		register_rest_route( $ns, '/oauth/resource', array( 'methods' => 'GET', 'callback' => function () { SC_OAuth::trace( 'metadata', 'oauth/resource' ); return SC_OAuth::resource_metadata(); }, 'permission_callback' => '__return_true' ) );
+		foreach ( array( 'openid-configuration', 'oauth-authorization-server' ) as $doc ) {
+			register_rest_route( $ns, '/\.well-known/' . $doc, array( 'methods' => 'GET', 'callback' => function () use ( $doc ) { SC_OAuth::trace( 'metadata', 'issuer/.well-known/' . $doc ); return SC_OAuth::server_metadata(); }, 'permission_callback' => '__return_true' ) );
+		}
 		register_rest_route( $ns, '/oauth/metadata', array( 'methods' => 'GET', 'callback' => function () { return SC_OAuth::server_metadata(); }, 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/oauth/register', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'register' ), 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/oauth/token', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'token' ), 'permission_callback' => '__return_true' ) );
