@@ -4,7 +4,7 @@ Tags: ai, mcp, claude, chatgpt, seo
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ The security check and link checker make HTTP requests to your own site's URLs o
 If you connect Google Search Console, the plugin signs in with your service account at oauth2.googleapis.com and reads data from www.googleapis.com and searchconsole.googleapis.com with the read-only scope. Google's [terms](https://developers.google.com/terms) and [privacy policy](https://policies.google.com/privacy) apply.
 
 == Changelog ==
+
+= 2.0.3 =
+* Connection log: the last 40 one-click sign-in events with the reason for any failure (get_connection_log tool).
+* One-click connect also answers /authorize, /token and /register on the site root for older MCP apps, and accepts Claude Code's local sign-in on any port.
 
 = 2.0.2 =
 * AI apps now detect one-click sign-in automatically (the MCP address answers a GET without a key with the sign-in hint).

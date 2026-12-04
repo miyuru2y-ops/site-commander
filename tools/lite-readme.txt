@@ -71,6 +71,10 @@ The plugin calls outside services only in these cases:
 
 == Changelog ==
 
+= 2.0.3 =
+* Connection log: the last 40 one-click sign-in events with the reason for any failure (get_connection_log tool).
+* One-click connect also answers /authorize, /token and /register on the site root for older MCP apps, and accepts Claude Code's local sign-in on any port.
+
 = 2.0.2 =
 * AI apps now detect one-click sign-in automatically (the MCP address answers a GET without a key with the sign-in hint).
 

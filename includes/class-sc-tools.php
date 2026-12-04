@@ -64,6 +64,7 @@ class SC_Tools {
 			// @pro-end
 			SC_Report::register_tools();
 			SC_Brand::register_tools();
+			SC_OAuth::register_tools();
 			// @pro-start
 			SC_Staging::register_tools();
 			SC_Jobs::register_tools();

@@ -21,6 +21,35 @@ class SC_OAuth {
 	const CLIENTS = 'sc_oauth_clients';
 	const REFRESH = 'sc_oauth_refresh';
 	const ACTION  = 'sc_oauth_authorize';
+	const TRACE   = 'sc_oauth_trace';
+
+	/** Keep the last 40 sign-in events (no secrets) so a failed connection can be diagnosed. */
+	public static function trace( $event, $detail = '' ) {
+		$t = get_option( self::TRACE, array() );
+		$t = is_array( $t ) ? $t : array();
+		array_unshift(
+			$t,
+			array(
+				'time'   => current_time( 'mysql' ),
+				'event'  => $event,
+				'detail' => mb_substr( (string) $detail, 0, 300 ),
+				'ip'     => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+				'agent'  => isset( $_SERVER['HTTP_USER_AGENT'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ), 0, 80 ) : '',
+			)
+		);
+		update_option( self::TRACE, array_slice( $t, 0, 40 ), false );
+	}
+
+	public static function register_tools() {
+		SC_Tools::add( 'get_connection_log', array(
+			'group'       => 'site',
+			'description' => 'Recent one-click (OAuth) connection events: metadata requests, app registrations, approvals, tokens and the reason for any failure. Use it to diagnose an AI app that cannot connect.',
+			'callback'    => function () {
+				$t = get_option( SC_OAuth::TRACE, array() );
+				return $t ? $t : array( 'note' => 'No connection attempts recorded yet.' );
+			},
+		) );
+	}
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -93,10 +122,12 @@ class SC_OAuth {
 		if ( ! is_array( $doc ) ) {
 			$res = wp_safe_remote_get( $client_id, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 65536, 'headers' => array( 'Accept' => 'application/json' ) ) );
 			if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+				self::trace( 'client document unreadable', $client_id . ' → ' . ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code( $res ) ) );
 				return null;
 			}
 			$doc = json_decode( wp_remote_retrieve_body( $res ), true );
 			if ( ! is_array( $doc ) || ! isset( $doc['client_id'] ) || $doc['client_id'] !== $client_id || empty( $doc['redirect_uris'] ) || ! is_array( $doc['redirect_uris'] ) ) {
+				self::trace( 'client document invalid', $client_id );
 				return null;
 			}
 			set_transient( $cache, $doc, HOUR_IN_SECONDS );
@@ -116,10 +147,15 @@ class SC_OAuth {
 		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
 		$base = (string) wp_parse_url( home_url(), PHP_URL_PATH );
 		$base = untrailingslashit( $base );
+		$tail = '' === $base ? $path : ( 0 === strpos( $path, $base . '/' ) ? substr( $path, strlen( $base ) ) : $path );
+		if ( in_array( untrailingslashit( $tail ), array( '/authorize', '/token', '/register' ), true ) && SC_Plugin::setting( 'enabled' ) ) {
+			self::fallback( untrailingslashit( $tail ) );
+		}
 		if ( 0 !== strpos( $path, '/.well-known/' ) && ( '' === $base || 0 !== strpos( $path, $base . '/.well-known/' ) ) ) {
 			return;
 		}
 		$rest = substr( $path, strpos( $path, '/.well-known/' ) + 13 );
+		self::trace( 'metadata', '/.well-known/' . $rest );
 		if ( 0 === strpos( $rest, 'oauth-protected-resource' ) ) {
 			$data = self::resource_metadata();
 		} elseif ( 0 === strpos( $rest, 'oauth-authorization-server' ) || 0 === strpos( $rest, 'openid-configuration' ) ) {
@@ -136,23 +172,51 @@ class SC_OAuth {
 		wp_send_json( $data, 200 );
 	}
 
+	/**
+	 * Older MCP clients that cannot read the metadata use /authorize, /token and /register
+	 * on the site's root. Answer them too.
+	 */
+	private static function fallback( $which ) {
+		self::trace( 'fallback', $which );
+		if ( '/authorize' === $which ) {
+			$q = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			wp_safe_redirect( self::authorize_url() . ( '' !== $q ? '&' . $q : '' ) );
+			exit;
+		}
+		if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : '' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			return;
+		}
+		$req = new WP_REST_Request( 'POST', '/' . SC_MCP_Server::NS . '/oauth' . $which );
+		$req->set_headers( array( 'content-type' => isset( $_SERVER['CONTENT_TYPE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : '', 'authorization' => isset( $_SERVER['HTTP_AUTHORIZATION'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_AUTHORIZATION'] ) ) : '' ) );
+		$req->set_body( file_get_contents( 'php://input' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$req->set_body_params( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$res = '/token' === $which ? self::token( $req ) : self::register( $req );
+		nocache_headers();
+		status_header( $res->get_status() );
+		header( 'Content-Type: application/json; charset=utf-8' );
+		echo wp_json_encode( $res->get_data() );
+		exit;
+	}
+
 	/** A 401 from the MCP endpoint tells the client where to log in. */
 	public static function challenge( $response, $server, $request ) {
 		if ( $response instanceof WP_REST_Response && 401 === $response->get_status() && preg_match( '#/mcp$#', $request->get_route() ) ) {
 			$response->header( 'WWW-Authenticate', 'Bearer resource_metadata="' . self::rest( 'resource' ) . '"' );
+			self::trace( 'mcp 401', $request->get_method() . ' without a valid key' );
 		}
 		return $response;
 	}
 
 	public static function routes() {
 		$ns = SC_MCP_Server::NS;
-		register_rest_route( $ns, '/oauth/resource', array( 'methods' => 'GET', 'callback' => function () { return SC_OAuth::resource_metadata(); }, 'permission_callback' => '__return_true' ) );
+		register_rest_route( $ns, '/oauth/resource', array( 'methods' => 'GET', 'callback' => function () { SC_OAuth::trace( 'metadata', 'oauth/resource' ); return SC_OAuth::resource_metadata(); }, 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/oauth/metadata', array( 'methods' => 'GET', 'callback' => function () { return SC_OAuth::server_metadata(); }, 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/oauth/register', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'register' ), 'permission_callback' => '__return_true' ) );
 		register_rest_route( $ns, '/oauth/token', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'token' ), 'permission_callback' => '__return_true' ) );
 	}
 
 	private static function error( $code, $desc, $status = 400 ) {
+		self::trace( 'error ' . $code, $desc );
 		$r = new WP_REST_Response( array( 'error' => $code, 'error_description' => $desc ), $status );
 		$r->header( 'Cache-Control', 'no-store' );
 		return $r;
@@ -236,6 +300,7 @@ class SC_OAuth {
 			'used'          => false,
 		);
 		update_option( self::CLIENTS, $clients, false );
+		self::trace( 'registered', $clients[ $id ]['name'] . ' → ' . implode( ', ', $uris ) );
 		$r = new WP_REST_Response(
 			array(
 				'client_id'                  => $id,
@@ -274,6 +339,7 @@ class SC_OAuth {
 	}
 
 	private static function back( $redirect, array $args ) {
+		self::trace( 'sent back to app', isset( $args['error'] ) ? 'error ' . $args['error'] : 'approved, code issued' );
 		wp_redirect( add_query_arg( array_map( 'rawurlencode', $args ), $redirect ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The AI app's registered redirect URI.
 		exit;
 	}
@@ -290,6 +356,7 @@ class SC_OAuth {
 	}
 
 	private static function fail_page( $msg ) {
+		self::trace( 'approval page refused', $msg );
 		self::page( 'Cannot connect', '<h1>Cannot connect</h1><p>' . esc_html( $msg ) . '</p><p class="muted">Go back to your AI app and try adding the connection again.</p>' );
 	}
 
@@ -345,6 +412,7 @@ class SC_OAuth {
 			self::back( $redirect, array( 'code' => $code, 'iss' => self::issuer() ) + $state );
 		}
 
+		self::trace( 'approval page shown', $client['name'] );
 		$hidden = '';
 		foreach ( $p as $k => $v ) {
 			$hidden .= '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
@@ -422,6 +490,7 @@ class SC_OAuth {
 			}
 			list( $res, $rec ) = self::issue( $client['name'], ! empty( $data['read_only'] ), $client_id );
 			SC_Log::$client = $rec['name'];
+			self::trace( 'token issued', $rec['name'] );
 			SC_Log::add( 'create_key', array( 'name' => $rec['name'] ), true, 'Connected "' . $rec['name'] . '" with one-click approval' . ( $rec['read_only'] ? ' (read-only).' : '.' ) );
 			return $res;
 		}

@@ -68,7 +68,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-foreach ( array( 'miyuru_settings', 'miyuru_keys', 'miyuru_key_hash', 'miyuru_key_hint', 'miyuru_activity_log', 'miyuru_404_log', 'miyuru_redirects', 'miyuru_robots_extra', 'miyuru_home_seo', 'miyuru_guard_report', 'miyuru_guard_admins', 'miyuru_pending', 'miyuru_webhooks', 'miyuru_key_usage', 'miyuru_report_last', 'miyuru_review', 'miyuru_oauth_clients', 'miyuru_oauth_refresh', 'miyuru_brand', 'miyuru_jobs' ) as $miyuru_opt ) {
+foreach ( array( 'miyuru_settings', 'miyuru_keys', 'miyuru_key_hash', 'miyuru_key_hint', 'miyuru_activity_log', 'miyuru_404_log', 'miyuru_redirects', 'miyuru_robots_extra', 'miyuru_home_seo', 'miyuru_guard_report', 'miyuru_guard_admins', 'miyuru_pending', 'miyuru_webhooks', 'miyuru_key_usage', 'miyuru_report_last', 'miyuru_review', 'miyuru_oauth_clients', 'miyuru_oauth_refresh', 'miyuru_oauth_trace', 'miyuru_brand', 'miyuru_jobs' ) as $miyuru_opt ) {
 	delete_option( $miyuru_opt );
 }
 foreach ( (array) get_option( 'miyuru_undo_index', array() ) as $miyuru_uid ) {
